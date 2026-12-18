@@ -31,7 +31,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
     label: 'User',
     shortLabel: 'Users',
     to: '/admin/UserDetails',
-    description: 'Sabhi registered customers ko dekho aur manage karo',
+    description: '',
     icon: <PersonOutlinedIcon />,
     activeIcon: <PersonIcon />,
   },

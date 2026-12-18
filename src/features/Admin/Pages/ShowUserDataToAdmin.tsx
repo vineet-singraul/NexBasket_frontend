@@ -4,6 +4,7 @@ import type { GetAllUsersResponse, Pagination, User } from '../types/users.types
 import { type NotificationInterfacce } from '../../../auth/types/auth.types.ts'
 import { ADMIN_API } from '../../../api/endpoints.ts'
 import { apiGet } from '../../../api/userApi.ts'
+import AdminStatsCard from '../Componets/User Comp for Admin/AdminStatsCard.tsx'
 
 const ShowUserDataToAdmin = () => {
   const [users, setUsers] = useState<User[]>([])
@@ -34,6 +35,8 @@ const ShowUserDataToAdmin = () => {
 
   return (
     <div>
+      <AdminStatsCard />
+      <br />
       <UserlistPage users={users} page={page} pagination={pagination ?? null} setPage={setPage} />
     </div>
   )

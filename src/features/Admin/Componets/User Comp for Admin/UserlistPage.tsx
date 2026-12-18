@@ -1,18 +1,3 @@
-// import React, { useState } from 'react'
-// import type{ GetAllUsersResponse, UserlistPageProps} from "../../types/users.types.ts";
-// import {type NotificationInterfacce} from "../../../../auth/types/auth.types.ts"
-
-// const UserlistPage = ({ users, page, pagination }: UserlistPageProps) => {
-
-//   return (
-//     <div>
-
-//     </div>
-//   )
-// }
-
-// export default UserlistPage;
-
 import {
   Avatar,
   Box,
@@ -48,7 +33,7 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
         </Box>
 
         <Chip
-          icon={<PeopleAltOutlinedIcon />}
+          icon={<PeopleAltOutlinedIcon  />}
           label={`Total: ${pagination?.totalUsers ?? 0}`}
           color="primary"
           variant="outlined"
@@ -140,7 +125,5 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
 }
 
 export default UserlistPage
-
-
 
 // dsfjhsd fdsfjhsdf dsfusdfusdf
