@@ -118,15 +118,24 @@
   flex-shrink: 0;
 }
 
+.titleName{
+  font-size: 12px !important;
+  color: rgb(138, 74, 0) !important;
+}
+
+.emailTitkle{
+  font-size: 10px !important;
+}
+
 .avatar {
-  width: 36px;
-  height: 36px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: #ffffff;
   color: #0a1a2b;
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-weight: 100;
 }
 
 .profileName {
@@ -178,13 +187,15 @@
 
 
 
-/* List All User [UserListPage.tsx] */
+/* ++++++++++ List All User [UserListPage.tsx] +++++++++++++++++++++++++++++ */
 .card {
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
+  border: 3px solid #f9f9f9;
+  border-radius: 13px !important;
   overflow: hidden;
   background: #ffffff;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  height: 100% !important;
+  display: flex;
+  flex-direction: column;
 }
 
 .header {
@@ -192,15 +203,22 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
-  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  gap: 5px;
+  padding: 5px 7px;
+  background: linear-gradient(135deg, #6b6d6f2b, #6b6d6f3d);
 }
 
 .title {
   font-weight: 700;
   color: #1e293b;
+  font-size: 15px !important;
+}
+
+.chipss{
+  color: rgb(46, 41, 41) !important;
+  font-size: 12px !important;
+  padding: 4px !important;
+  height: 25px !important;
 }
 
 .subtitle {
@@ -209,6 +227,7 @@
 
 .tableContainer {
   overflow-x: auto;
+  background-color: rgba(73, 103, 102, 0.174) !important;
 }
 
 .tableHead th {
@@ -254,3 +273,119 @@
   gap: 8px;
   padding: 60px 20px;
 }
+
+.mobileNum{
+  font-size: 12px !important;
+}
+
+/* ++ Pagination +++ */
+
+.pagination {
+  padding: 2px;
+  background: #c1c0c0;
+  border: 1px solid rgba(124, 92, 255, 0.14);
+  border-radius: 10px;
+}
+
+/* har button */
+.pagination :global(.MuiPaginationItem-root) {
+  min-width: 36px;
+  height: 36px;
+  margin: 0 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #5b5880;
+  border: none;
+  border-radius: 50%;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+/* hover */
+.pagination :global(.MuiPaginationItem-root:hover) {
+  background: rgba(124, 92, 255, 0.12);
+  color: #4b2fd6;
+}
+
+/* selected page */
+.pagination :global(.MuiPaginationItem-root.Mui-selected) {
+  min-width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, #7c5cff, #22b8e8);
+  box-shadow: 0 4px 10px -4px rgba(92, 80, 255, 0.7);
+  border-radius: 6px !important;
+}
+.pagination :global(.MuiPaginationItem-root.Mui-selected:hover) {
+  background: linear-gradient(135deg, #6d4aff, #1aa6d4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* arrows (first, prev, next, last) */
+.pagination :global(.MuiPaginationItem-previousNext),
+.pagination :global(.MuiPaginationItem-firstLast) {
+  color: #7c5cff;
+}
+
+/* disabled arrows */
+.pagination :global(.MuiPaginationItem-root.Mui-disabled) {
+  opacity: 0.35;
+}
+
+/* keyboard focus */
+.pagination :global(.MuiPaginationItem-root.Mui-focusVisible) {
+  outline: 2px solid #7c5cff;
+  outline-offset: 2px;
+}
+
+.pagination :global(.MuiPaginationItem-root) {
+  min-width: 28px;
+  height: 28px;
+  margin: 0 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #5b5880;
+  border: none;
+  border-radius: 6px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.paginationStack {
+  width: 100%;
+  margin-top: auto;
+  align-items: center;
+  justify-content: center;
+  background: rgba(92, 97, 97, 0.318) !important;
+  padding: 1px !important;
+}
+
+@media (max-width: 480px) {
+  .card {
+    border-width: 2px;
+    border-radius: 10px !important;
+  }
+
+  .header {
+    padding: 8px;
+  }
+
+  .title {
+    font-size: 14px !important;
+  }
+
+  .chipss {
+    font-size: 11px !important;
+  }
+
+  .paginationStack {
+    padding: 6px 2px !important;
+  }
+
+  .pagination :global(.MuiPaginationItem-root) {
+    min-width: 26px;
+    height: 26px;
+    margin: 0 1px;
+  }
+}
+/* ============================================================= */

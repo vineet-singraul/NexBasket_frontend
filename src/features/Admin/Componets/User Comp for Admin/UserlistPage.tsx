@@ -27,16 +27,15 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
       {/* Header */}
       <Box className={styles.header}>
         <Box>
-          <Typography variant="h6" className={styles.title}>
-            Registered Users
-          </Typography>
+          <Typography className={styles.title}>Registered Users</Typography>
         </Box>
 
         <Chip
-          icon={<PeopleAltOutlinedIcon  />}
+          icon={<PeopleAltOutlinedIcon sx={{ width: '15px' }} />}
           label={`Total: ${pagination?.totalUsers ?? 0}`}
           color="primary"
           variant="outlined"
+          className={styles.chipss}
         />
       </Box>
 
@@ -50,11 +49,8 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
         <TableContainer className={styles.tableContainer}>
           <Table>
             <TableBody>
-              {users.map((user, index) => (
+              {users.map((user) => (
                 <TableRow key={user._id} hover className={styles.row}>
-                  {/* Serial number */}
-                  <TableCell>{(page - 1) * limit + index + 1}</TableCell>
-
                   {/* Avatar + Name + Email */}
                   <TableCell>
                     <Box className={styles.userCell}>
@@ -62,12 +58,9 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
                         {user.fullName.charAt(0).toUpperCase()}
                       </Avatar>
                       <Box>
-                        <Typography>{user.fullName}</Typography>
+                        <Typography className={styles.titleName}>{user.fullName}</Typography>
                         <Box className={styles.iconText}>
-                          <EmailIcon sx={{ fontSize: 14 }} />
-                          <Typography variant="body2" color="text.secondary">
-                            {user.email}
-                          </Typography>
+                          <Typography className={styles.emailTitkle}>{user.email}</Typography>
                         </Box>
                       </Box>
                     </Box>
@@ -77,7 +70,7 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
                   <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                     <Box className={styles.iconText}>
                       <PhoneIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
-                      {user.mobile}
+                      <Typography className={styles.mobileNum}>{user.mobile}</Typography>
                     </Box>
                   </TableCell>
 
@@ -105,20 +98,21 @@ const UserlistPage = ({ users, page, pagination, setPage }: UserlistPageProps) =
               ))}
             </TableBody>
           </Table>
-          {pagination && (
-            <Stack>
-              <MuiPagination
-                count={pagination.totalPages}
-                page={page}
-                onChange={(_, value) => setPage(value)}
-                color="primary"
-                shape="rounded"
-                showFirstButton
-                showLastButton
-              />
-            </Stack>
-          )}
         </TableContainer>
+      )}
+      {pagination && (
+        <Stack className={styles.paginationStack}>
+          <MuiPagination
+            count={pagination.totalPages}
+            className={styles.pagination}
+            page={page}
+            onChange={(_, value) => setPage(value)}
+            color="primary"
+            shape="rounded"
+            showFirstButton
+            showLastButton
+          />
+        </Stack>
       )}
     </Paper>
   )

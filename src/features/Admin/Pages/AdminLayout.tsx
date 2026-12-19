@@ -28,7 +28,7 @@ const AdminLayout = () => {
   })
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: ADMIN_COLORS.bg }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: ADMIN_COLORS.bg, overflowX: 'hidden' }}>
       <AdminHeader />
 
       <Box

@@ -1,16 +1,16 @@
 .status_card_admin {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 5px;
   width: 100%;
 }
 
 .status_card_admin .stats_card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
-  padding: 14px;
+  padding: 10px;
   background: #fff;
   border: 1px solid #e6eaf2;
   border-radius: 12px;
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 5px;
 }
 
 .card_icon {
@@ -118,3 +118,299 @@
     font-size: 11px;
   }
 }
+
+
+
+
+
+
+
+
+
+/* Admin user Main Layout ++++++ { ShowUserDataToAdmin.tsx } +++++++ */
+
+.Admin_User_page {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.Admin_User_section_2 {
+  margin: 5px !important;
+  display: flex !important;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 12px !important;
+  padding: 5px !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin-left: 0px !important;
+}
+
+.Admin_User_List_Box {
+  width: 60% !important;
+  min-width: 0;
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.Admin_User_Analysis_Charts {
+  width: 40% !important;
+  min-width: 0;
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  margin: 4px !important;
+}
+
+
+
+
+@media (max-width: 900px) {
+  .Admin_User_page {
+    width: calc(100% + 32px);
+    margin-left: -16px;
+  }
+
+  .Admin_User_section_2 {
+    flex-direction: column;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 10px !important;
+  }
+
+  .Admin_User_List_Box,
+  .Admin_User_Analysis_Charts {
+    width: 100% !important;
+    margin: 5px !important;
+  }
+
+  .Admin_User_section_2{
+    margin-left: 0px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .Admin_User_section_2 {
+    padding: 0 !important;
+  }
+
+  .Admin_User_List_Box,
+  .Admin_User_Analysis_Charts {
+    margin: 5px !important;
+    max-width: 100%;
+  }
+}
+/* ====================================================== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* +++++++++++++ AdminChartsStatus +++++++++++++ */
+.root {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 12px;
+  background: #ffffff;
+  border: 1px solid rgba(124, 92, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px -16px rgba(80, 56, 200, 0.35);
+}
+
+/* ---------- header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #7a7899;
+}
+
+.up,
+.down {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.up {
+  color: #0f9d74;
+  background: rgba(15, 157, 116, 0.12);
+}
+
+.down {
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.12);
+}
+
+/* ---------- number + month ---------- */
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.number {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #17153b;
+  font-variant-numeric: tabular-nums;
+}
+
+.month {
+  font-size: 0.8rem;
+  color: #7a7899;
+}
+
+/* ---------- chart ---------- */
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+  margin-top: 14px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: rgba(124, 92, 255, 0.14);
+  stroke-dasharray: 2 6;
+}
+
+.area {
+  stroke: none;
+}
+
+.line {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.4s 0.1s cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  filter: drop-shadow(0 0 5px rgba(34, 184, 232, 0.55));
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.forecast {
+  fill: none;
+  stroke: #22b8e8;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 6;
+}
+
+.forecastDot {
+  fill: #ffffff;
+  stroke: #22b8e8;
+  stroke-width: 2;
+  stroke-dasharray: 2 2;
+}
+
+.guide {
+  stroke: #22b8e8;
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+
+.dot {
+  fill: #ffffff;
+  stroke: #0e9ab8;
+  stroke-width: 3;
+}
+
+/* ---------- tooltip ---------- */
+.tip {
+  position: absolute;
+  transform: translate(-50%, -135%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 12px;
+  background: #17153b;
+  color: #ffffff;
+  border-radius: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tipValue {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tipLabel {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+/* ---------- axis ---------- */
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.7rem;
+  color: #9b99b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+/* ============================================= */

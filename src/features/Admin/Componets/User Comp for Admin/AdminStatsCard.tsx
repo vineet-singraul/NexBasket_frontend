@@ -1,5 +1,4 @@
 import { Box, Paper, Typography } from '@mui/material'
-
 import GroupIcon from '@mui/icons-material/Group'
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet'
