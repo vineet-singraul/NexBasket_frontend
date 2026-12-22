@@ -1,4 +1,4 @@
-import { Routes, Route,Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Signup from './auth/pages/Signup'
 import Signin from './auth/pages/Signin'
 import GoogleProviView from './auth/common/GoogleProviView'
@@ -24,12 +24,31 @@ import AdminLayout from './features/Admin/Pages/AdminLayout'
 import ShowOwnerDataToAdmin from './features/Admin/Pages/ShowOwnerDataToAdmin'
 import ShowUserDataToAdmin from './features/Admin/Pages/ShowUserDataToAdmin'
 import ShowDelevaryBoyDataToAdmin from './features/Admin/Pages/ShowDelevaryBoyDataToAdmin'
+import { getAuthSession } from './utils/authStorage'
+import type { SignInUser } from './auth/types/auth.types'
+
 function App() {
+  const session = getAuthSession<SignInUser>()
+  const role = session?.user?.role
   return (
     <LocationGate>
       <SessionExpiryWatcher />
       <Routes>
-        <Route path="/" element={<UserHome />} />
+        {/* <Route path="/" element={<UserHome />} /> */}
+        <Route
+          path="/"
+          element={
+            role === 'admin' ? (
+              <Navigate to="/admin" replace />
+            ) : role === 'owner' ? (
+              <Navigate to="/owner/dashboard" replace />
+            ) : role === 'delivery' ? (
+              <Navigate to="/delivery/dashboard" replace />
+            ) : (
+              <UserHome />
+            )
+          }
+        />
         <Route path="/category" element={<Category />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/signin" element={<Signin />} />
@@ -149,16 +168,16 @@ function App() {
           path="/admin"
           // element={(() => {
           //   const authData = JSON.parse(localStorage.getItem('authData') || 'null')
-          //   const isAuthenticated = authData 
+          //   const isAuthenticated = authData
           //   const isAdmin = authData?.user?.role === 'admin'
           //   return isAuthenticated && isAdmin ? <AdminLayout /> : <Navigate to="/signin" replace />
           // })()}
-          element={<AdminLayout/>}
+          element={<AdminLayout />}
         >
           <Route index element={<Navigate to="/admin/OwnerDetails" replace />} />
-          <Route path='/admin/OwnerDetails' element={<ShowOwnerDataToAdmin/>}/>
-          <Route path='/admin/UserDetails' element={<ShowUserDataToAdmin/>}/>
-          <Route path='/admin/DelevaryboyDetails' element={<ShowDelevaryBoyDataToAdmin/>}/>
+          <Route path="/admin/OwnerDetails" element={<ShowOwnerDataToAdmin />} />
+          <Route path="/admin/UserDetails" element={<ShowUserDataToAdmin />} />
+          <Route path="/admin/DelevaryboyDetails" element={<ShowDelevaryBoyDataToAdmin />} />
         </Route>
       </Routes>
     </LocationGate>
