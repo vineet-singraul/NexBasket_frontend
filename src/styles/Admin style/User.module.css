@@ -52,7 +52,6 @@
 .card_chart {
   flex: 1;
   min-width: 0;
-  max-width: 110px;
 }
 
 .card_content {
@@ -414,3 +413,84 @@
   }
 }
 /* ============================================= */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ++++++++++++++++++ AdminCharts.tsx +++++++++++++++++++ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+
+}
+
+.AdminChartsPapper {
+  padding: 16px;
+  min-width: 0;
+  background: #fff !important;
+  border: 2px solid #adbcc2;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(0, 53, 70, 0.06) !important;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.AdminChartsPapper:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 53, 70, 0.12) !important;
+}
+
+.box_flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.Admin_Status_title {
+  display: block;
+  color: #607d86 !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+}
+
+.Admin_Status_value {
+  color: #003546;
+  font-weight: 700 !important;
+}
+
+.icon_box {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e0f2f1;
+  color: #00796b;
+}
+
+.card_chart {
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+/* ==================================================== */

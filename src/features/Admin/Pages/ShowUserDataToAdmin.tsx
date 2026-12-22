@@ -1,26 +1,15 @@
-import {
-  Avatar,
-  Box,
-  Chip,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material'
+import { Box } from '@mui/material'
 
 import UserlistPage from '../Componets/User Comp for Admin/UserlistPage'
 import React, { useEffect, useState } from 'react'
-import type { GetAllUsersResponse, Pagination, User } from '../types/users.types.ts'
+import type { Pagination, User } from '../types/users.types.ts'
 import { type NotificationInterfacce } from '../../../auth/types/auth.types.ts'
 import { ADMIN_API } from '../../../api/endpoints.ts'
 import { apiGet } from '../../../api/userApi.ts'
 import AdminStatsCard from '../Componets/User Comp for Admin/AdminStatsCard.tsx'
 import style from '../../../styles/Admin style/User.module.css'
 import AdminChartsStatus from '../Componets/User Comp for Admin/AdminChartsStatus.tsx'
+import AdminCharts from '../Componets/User Comp for Admin/AdminCharts.tsx'
 
 const ShowUserDataToAdmin = () => {
   const [users, setUsers] = useState<User[]>([])
@@ -79,6 +68,9 @@ const ShowUserDataToAdmin = () => {
         <Box className={`${style.Admin_User_Analysis_Charts}`} sx={{ width: '100%', minWidth: 0 }}>
           <AdminChartsStatus />
         </Box>
+      </Box>
+      <Box>
+        <AdminCharts />
       </Box>
     </Box>
   )
