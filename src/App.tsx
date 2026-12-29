@@ -32,8 +32,8 @@ function App() {
   const session = getAuthSession<SignInUser>()
   const role = session?.user?.role
   return (
-    <LocationGate>
-      <HealthCheck>
+    <HealthCheck>
+      <LocationGate>
         <SessionExpiryWatcher />
         <Routes>
           {/* <Route path="/" element={<UserHome />} /> */}
@@ -182,8 +182,8 @@ function App() {
             <Route path="/admin/DelevaryboyDetails" element={<ShowDelevaryBoyDataToAdmin />} />
           </Route>
         </Routes>
-      </HealthCheck>
-    </LocationGate>
+      </LocationGate>
+    </HealthCheck>
   )
 }
 
