@@ -19,7 +19,7 @@ const statsData = [
     icon: <GroupIcon />,
     color: '#1683f8',
     bgColor: '#e5f1ff',
-    chart: [2, 4, 3, 7, 9, 8, 12, 14, 13, 17],
+    chart: [2, 4, 3, 7, 9, 8, 12, 14, 13, 1],
   },
   {
     id: 2,

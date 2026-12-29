@@ -18,6 +18,13 @@ const ShowUserDataToAdmin = () => {
   const [pagination, setPagination] = useState<Pagination>()
   const [page, setPage] = useState<number>(1)
 
+  // API 3 : ADMIN DASHBOARD PAGE SHOW ALL CARD ITEMS OF USERS :
+  const [wishListCount, setWishListCount] = useState<number>(0)
+  const [cartCount, setCartCount] = useState<number>(0)
+  const [wishlistGrowingChart, setwishlistGrowingChart] = useState<number[]>([])
+  const [cartGrowingChart, setCartGrowingChart] = useState<number[]>([])
+
+  // FFATCH ALL USER LIST FOR SHOWING ADMIN :
   useEffect(() => {
     const FEATCH_ALL_USER_LIST = async () => {
       try {
@@ -34,9 +41,45 @@ const ShowUserDataToAdmin = () => {
         })
       }
     }
-
     FEATCH_ALL_USER_LIST()
   }, [page])
+
+  // FATCH ALL CART COUNT AND ITEM OF USER TO ADMIN :
+  useEffect(() => {
+    const FEATCH_USER_CARDS_LIST_DETILS_FROADMIN = async () => {
+      try {
+        const response = await apiGet<{
+          success?: boolean
+          wishlistCount?: number
+          wishlistGrowingChart?: number[]
+          cartCount: number
+          cartGrowingChart?: number[]
+          growingChartWishList?: number[]
+          growingChartWishlist?: number[]
+          growingChartOfCarts?: number[]
+          wishListCount?: number
+        }>(ADMIN_API.GROWING_USER_CART_API)
+
+        if (response && response.success) {
+          setWishListCount(response.wishListCount ?? response.wishlistCount ?? 0)
+          setCartCount(response.cartCount)
+          setCartGrowingChart(
+            response.cartGrowingChart ?? response.growingChartOfCarts ?? [],
+          )
+          setwishlistGrowingChart(
+            response.wishlistGrowingChart ??
+              response.growingChartWishList ??
+              response.growingChartWishlist ??
+              [],
+          )
+        }
+      } catch (error) {
+        console.log('<----------->', error)
+      }
+    }
+
+    FEATCH_USER_CARDS_LIST_DETILS_FROADMIN()
+  }, [])
 
   return (
     <Box className={style.Admin_User_page}>
@@ -70,7 +113,12 @@ const ShowUserDataToAdmin = () => {
         </Box>
       </Box>
       <Box>
-        <AdminCharts />
+        <AdminCharts
+          cartCount={cartCount}
+          wishListCount={wishListCount}
+          cartGrowingChart={cartGrowingChart}
+          wishlistGrowingChart={wishlistGrowingChart}
+        />
       </Box>
     </Box>
   )

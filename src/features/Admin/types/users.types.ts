@@ -34,3 +34,11 @@ export type UserlistPageProps = {
   pagination: Pagination | null
   setPage: Dispatch<SetStateAction<number>>
 }
+
+
+export interface AdminCartWishlistChartsProps {
+  cartCount: number;
+  wishListCount: number;
+  cartGrowingChart: number[];
+  wishlistGrowingChart: number[];
+}

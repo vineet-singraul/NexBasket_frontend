@@ -102,5 +102,6 @@ export const ADMIN_API = {
     `/api/AdminPannalInOwnerDetails/OwnerDeleteWithProductsAndStore/${ownerId}`,
 
   // Api for User to show in Admin ! 
-  LIST_OF_ALL_USER_FOR_ADMIN: `/AdminPannalInUsersDetails/getAllUserForAdmin`
-}
+  LIST_OF_ALL_USER_FOR_ADMIN: `/AdminPannalInUsersDetails/getAllUserForAdmin`,
+  GROWING_USER_CART_API: `/AdminPannalInUsersDetails/getUserCardsListDetailsForAdmin`,
+} 

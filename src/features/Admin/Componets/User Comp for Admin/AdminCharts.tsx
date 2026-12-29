@@ -1,9 +1,16 @@
 import { Box, Paper, Typography } from '@mui/material'
 import style from '../../../../styles/Admin style/User.module.css'
 import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout'
+import FavoriteIcon from '@mui/icons-material/Favorite'
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart'
+import type { AdminCartWishlistChartsProps } from '../../types/users.types.ts'
 
-const AdminCharts = () => {
+const AdminCharts = ({
+  cartCount,
+  wishListCount,
+  cartGrowingChart,
+  wishlistGrowingChart,
+}: AdminCartWishlistChartsProps) => {
   return (
     <>
       <Box className={style.grid}>
@@ -14,7 +21,7 @@ const AdminCharts = () => {
                 Cart
               </Typography>
               <Typography variant="h5" className={style.Admin_Status_value}>
-                210
+                {cartCount}
               </Typography>
             </Box>
 
@@ -25,7 +32,7 @@ const AdminCharts = () => {
 
           <Box className={style.card_chart}>
             <SparkLineChart
-              data={[12, 18, 15, 25, 22, 30, 28, 38, 35, 45, 42, 55]}
+              data={cartGrowingChart}
               height={60}
               curve="natural"
               area
@@ -38,48 +45,21 @@ const AdminCharts = () => {
           <Box className={style.box_flex}>
             <Box>
               <Typography variant="caption" className={style.Admin_Status_title}>
-                Cart
+                Wishlist
               </Typography>
               <Typography variant="h5" className={style.Admin_Status_value}>
-                210
+                {wishListCount}
               </Typography>
             </Box>
 
             <Box className={style.icon_box}>
-              <ShoppingCartCheckoutIcon />
+              <FavoriteIcon />
             </Box>
           </Box>
 
           <Box className={style.card_chart}>
             <SparkLineChart
-              data={[12, 18, 15, 25, 22, 30, 28, 38, 35, 45, 42, 55]}
-              height={60}
-              curve="natural"
-              area
-              color="#00796b"
-            />
-          </Box>
-        </Paper>
-
-        <Paper className={style.AdminChartsPapper} elevation={0}>
-          <Box className={style.box_flex}>
-            <Box>
-              <Typography variant="caption" className={style.Admin_Status_title}>
-                Cart
-              </Typography>
-              <Typography variant="h5" className={style.Admin_Status_value}>
-                210
-              </Typography>
-            </Box>
-
-            <Box className={style.icon_box}>
-              <ShoppingCartCheckoutIcon />
-            </Box>
-          </Box>
-
-          <Box className={style.card_chart}>
-            <SparkLineChart
-              data={[12, 18, 15, 25, 22, 30, 28, 38, 35, 45, 42, 55]}
+              data={wishlistGrowingChart}
               height={60}
               curve="natural"
               area
