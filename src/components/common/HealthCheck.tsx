@@ -28,9 +28,13 @@ interface HealthCheckProps {
 
 type HealthStatus = "checking" | "healthy" | "offline" | "server-error";
 
-const HEALTH_API = `${
-  import.meta.env.VITE_API_URL || "http://localhost:8000"
-}/api/health/health`;
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD
+    ? "https://nexbasket-backend.onrender.com/api"
+    : "http://localhost:8000/api");
+
+const HEALTH_API = `${API_BASE_URL.replace(/\/+$/, "")}/health/health`;
 
 const HealthCheck = ({ children }: HealthCheckProps) => {
   const [status, setStatus] = useState<HealthStatus>("checking");
