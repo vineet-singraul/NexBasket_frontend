@@ -1,343 +1,318 @@
-
-import { useCallback, useEffect, useState } from "react";
-import axios from "axios";
-
-import {
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Paper,
-  Typography,
-  Stack,
-  Chip,
-  LinearProgress,
-} from "@mui/material";
-
-import WifiOffRoundedIcon from "@mui/icons-material/WifiOffRounded";
-import CloudOffRoundedIcon from "@mui/icons-material/CloudOffRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
-import DnsRoundedIcon from "@mui/icons-material/DnsRounded";
-import StorageRoundedIcon from "@mui/icons-material/StorageRounded";
-import NetworkCheckRoundedIcon from "@mui/icons-material/NetworkCheckRounded";
+import { useCallback, useEffect, useState } from 'react'
+import axios from 'axios'
+import { Box, Button, CircularProgress, Typography } from '@mui/material'
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
+import type { SignInUser } from '../../auth/types/auth.types'
+import { getAuthSession } from '../../utils/authStorage'
 
 interface HealthCheckProps {
-  children: React.ReactNode;
+  children: React.ReactNode
 }
 
-type HealthStatus = "checking" | "healthy" | "offline" | "server-error";
+type HealthStatus = 'checking' | 'healthy' | 'offline' | 'server-error'
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.PROD
-    ? "https://nexbasket-backend.onrender.com/api"
-    : "http://localhost:8000/api");
+    ? 'https://nexbasket-backend.onrender.com/api'
+    : 'http://localhost:8000/api')
 
-const HEALTH_API = `${API_BASE_URL.replace(/\/+$/, "")}/health/health`;
+const HEALTH_API = `${API_BASE_URL.replace(/\/+$/, '')}/health/health`
+
+type RoleConfig = {
+  label: string
+  image: string
+  background: string
+  description: string
+  primaryLabel: string
+  secondaryLabel: string
+  secondaryPath: string
+}
+
+const roleConfigs: Record<string, RoleConfig> = {
+  admin: {
+    label: 'Admin',
+    image: '/health/admin-desktop.png',
+    background: '#eef3ff',
+    description:
+      "The dashboard didn't load. Reload it, then check that your last change was saved.",
+    primaryLabel: 'Reload dashboard',
+    secondaryLabel: 'Go to orders',
+    secondaryPath: '/admin/OwnerDetails',
+  },
+  delivery: {
+    label: 'Delivery partner',
+    image: '/health/delivery-desktop.png',
+    background: '#ffdf81',
+    description: 'Your deliveries didn’t load. Check your internet connection, then try again.',
+    primaryLabel: 'Reload deliveries',
+    secondaryLabel: 'Call support',
+    secondaryPath: 'tel:+919999999999',
+  },
+  delivery_boy: {
+    label: 'Delivery partner',
+    image: '/health/delivery-desktop.png',
+    background: '#ffdf81',
+    description: 'Your deliveries didn’t load. Check your internet connection, then try again.',
+    primaryLabel: 'Reload deliveries',
+    secondaryLabel: 'Call support',
+    secondaryPath: 'tel:+919999999999',
+  },
+  owner: {
+    label: 'Owner',
+    image: '/health/owner-desktop.png',
+    background: '#ffd8c9',
+    description: 'Your store report didn’t load. Reload it, or go back to the store overview.',
+    primaryLabel: 'Reload report',
+    secondaryLabel: 'Store overview',
+    secondaryPath: '/owner/dashboard',
+  },
+  user: {
+    label: 'Customer',
+    image: '/health/user-desktop.png',
+    background: '#dff5ee',
+    description: 'This page didn’t load. If you were paying, check My orders before you pay again.',
+    primaryLabel: 'Try again',
+    secondaryLabel: 'My orders',
+    secondaryPath: '/account/user-profile',
+  },
+}
+
+const normalizeRole = (role?: string) => {
+  const normalizedRole = role?.trim().toLowerCase() ?? 'user'
+  return normalizedRole === 'delivery-boy' ? 'delivery_boy' : normalizedRole
+}
 
 const HealthCheck = ({ children }: HealthCheckProps) => {
-  const [status, setStatus] = useState<HealthStatus>("checking");
-  const [databaseConnected, setDatabaseConnected] = useState(false);
-  const [responseTime, setResponseTime] = useState<number | null>(null);
-  const [lastChecked, setLastChecked] = useState<string>("");
+  const [status, setStatus] = useState<HealthStatus>('checking')
+  const [databaseConnected, setDatabaseConnected] = useState(false)
+  const session = getAuthSession<SignInUser>()
+  const role = normalizeRole(session?.user?.role)
+  const roleConfig = roleConfigs[role] ?? roleConfigs.user
 
   const checkHealth = useCallback(async () => {
     if (!navigator.onLine) {
-      setStatus("offline");
-      return;
+      setStatus('offline')
+      setDatabaseConnected(false)
+      return
     }
 
-    setStatus("checking");
-
-    const startTime = Date.now();
+    setStatus('checking')
 
     try {
       const response = await axios.get(HEALTH_API, {
-        headers: {
-          Accept: "application/json",
-        },
+        headers: { Accept: 'application/json' },
         timeout: 10000,
-      });
+        withCredentials: true,
+      })
 
+      const isDatabaseConnected = response.data?.database?.connected === true
       const isHealthy =
-        response.status === 200 &&
-        response.data.success === true &&
-        response.data.database?.connected === true;
+        response.status === 200 && response.data?.success === true && isDatabaseConnected
 
-      setDatabaseConnected(
-        response.data.database?.connected === true
-      );
-
-      setResponseTime(Date.now() - startTime);
-      setLastChecked(new Date().toLocaleTimeString());
-
-      setStatus(isHealthy ? "healthy" : "server-error");
-
-    } catch (error) {
-      setStatus(
-        !navigator.onLine ? "offline" : "server-error"
-      );
-
-      setDatabaseConnected(false);
-      setResponseTime(null);
-      setLastChecked(new Date().toLocaleTimeString());
+      setDatabaseConnected(isDatabaseConnected)
+      setStatus(isHealthy ? 'healthy' : 'server-error')
+    } catch {
+      setDatabaseConnected(false)
+      setStatus(navigator.onLine ? 'server-error' : 'offline')
     }
-  }, []);
+  }, [])
 
   useEffect(() => {
-    const initialCheckTimer = window.setTimeout(checkHealth, 0);
+    const initialCheckTimer = window.setTimeout(checkHealth, 0)
+    const handleOnline = () => checkHealth()
+    const handleOffline = () => setStatus('offline')
 
-    const handleOnline = () => checkHealth();
-    const handleOffline = () => setStatus("offline");
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
 
     return () => {
-      window.clearTimeout(initialCheckTimer);
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, [checkHealth]);
+      window.clearTimeout(initialCheckTimer)
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [checkHealth])
 
-  // Healthy: show all application pages
-  if (status === "healthy") {
-    return <>{children}</>;
+  if (status === 'healthy') {
+    return <>{children}</>
   }
 
-  const isChecking = status === "checking";
-  const isOffline = status === "offline";
+  const isChecking = status === 'checking'
+  const description =
+    status === 'offline'
+      ? role === 'owner'
+        ? 'Your store report can’t load while the internet is offline. Reconnect, then try again.'
+        : role === 'delivery' || role === 'delivery_boy'
+          ? 'Check your internet connection before retrying your deliveries.'
+          : role === 'admin'
+            ? 'The dashboard can’t load while the internet is offline. Reconnect, then try again.'
+            : 'Check your internet connection, then try again.'
+      : roleConfig.description
+
+  const handleSecondaryAction = () => {
+    if (roleConfig.secondaryPath.startsWith('tel:')) {
+      window.location.href = roleConfig.secondaryPath
+      return
+    }
+    window.location.assign(roleConfig.secondaryPath)
+  }
 
   return (
     <Box
       sx={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%)",
-        p: 2,
+        minHeight: '100vh',
+        bgcolor: roleConfig.background,
+        display: 'flex',
+        alignItems: 'center',
+        px: { xs: 3, sm: 5, md: 8 },
+        py: { xs: 4, md: 3 },
+        boxSizing: 'border-box',
       }}
     >
-      <Container maxWidth="sm">
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 3, sm: 5 },
-            borderRadius: 5,
-            textAlign: "center",
-            border: "1px solid #e5eaf2",
-            boxShadow: "0 20px 60px rgba(30, 50, 90, 0.08)",
-          }}
-        >
-          {/* Main Icon */}
-          <Box
-            sx={{
-              width: 90,
-              height: 90,
-              borderRadius: "50%",
-              mx: "auto",
-              mb: 3,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              bgcolor: isChecking
-                ? "#eaf1ff"
-                : isOffline
-                ? "#fff0f0"
-                : "#fff4e5",
-            }}
-          >
-            {isChecking ? (
-              <CircularProgress size={45} thickness={4} />
-            ) : isOffline ? (
-              <WifiOffRoundedIcon
-                sx={{ fontSize: 48, color: "#e53935" }}
-              />
-            ) : (
-              <CloudOffRoundedIcon
-                sx={{ fontSize: 48, color: "#ed8b00" }}
-              />
-            )}
+      <Box
+        sx={{
+          width: '100%',
+          maxWidth: 1240,
+          mx: 'auto',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(380px, 1fr)' },
+          alignItems: 'center',
+          gap: { xs: 3, md: 5 },
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 5, md: 8 } }}>
+            <Typography
+              sx={{
+                fontWeight: 900,
+                fontSize: { xs: 18, sm: 20 },
+                color: '#42105a',
+                lineHeight: 1,
+              }}
+            >
+              YourStore
+            </Typography>
+            <Typography
+              component="span"
+              sx={{
+                px: 1.25,
+                py: 0.75,
+                borderRadius: 1.5,
+                bgcolor: '#fff',
+                color: '#42105a',
+                fontSize: { xs: 12, sm: 14 },
+                fontWeight: 800,
+              }}
+            >
+              {roleConfig.label}
+            </Typography>
           </Box>
 
           <Typography
-            variant="h4"
-            // fontWeight={800}
-            color="#172033"
-            gutterBottom
-          >
-            {isChecking
-              ? "Checking System"
-              : isOffline
-              ? "Internet Disconnected"
-              : "Server Unavailable"}
-          </Typography>
-
-          <Typography
-            color="text.secondary"
-            sx={{ mb: 4, lineHeight: 1.8 }}
-          >
-            {isChecking
-              ? "Please wait while we verify your server and network connection."
-              : isOffline
-              ? "Your internet connection appears to be unavailable. Please check your network."
-              : "We are unable to connect to our backend server. Please try again shortly."}
-          </Typography>
-
-          {/* Status Information */}
-          <Stack spacing={1.5} sx={{ mb: 3 }}>
-            <StatusRow
-              icon={<NetworkCheckRoundedIcon />}
-              title="Internet Connection"
-              value={
-                navigator.onLine ? "Online" : "Offline"
-              }
-              healthy={navigator.onLine}
-              checking={isChecking}
-            />
-
-            <StatusRow
-              icon={<DnsRoundedIcon />}
-              title="Backend Server"
-              value={
-                isChecking
-                  ? "Checking..."
-                  : status === "server-error"
-                  ? "Unavailable"
-                  : "Waiting"
-              }
-              healthy={false}
-              checking={isChecking}
-            />
-
-            <StatusRow
-              icon={<StorageRoundedIcon />}
-              title="Database"
-              value={
-                isChecking
-                  ? "Checking..."
-                  : databaseConnected
-                  ? "Connected"
-                  : "Unavailable"
-              }
-              healthy={databaseConnected}
-              checking={isChecking}
-            />
-          </Stack>
-
-          {isChecking && (
-            <LinearProgress
-              sx={{
-                borderRadius: 5,
-                height: 6,
-                mb: 3,
-              }}
-            />
-          )}
-
-          <Button
-            fullWidth
-            variant="contained"
-            size="large"
-            disabled={isChecking}
-            onClick={checkHealth}
-            startIcon={<RefreshRoundedIcon />}
+            component="h1"
             sx={{
-              py: 1.5,
-              borderRadius: 3,
-              textTransform: "none",
-              fontWeight: 700,
-              fontSize: 16,
-              boxShadow: "none",
-              "&:hover": {
-                boxShadow: "0 8px 20px rgba(25, 118, 210, 0.2)",
-              },
+              maxWidth: 520,
+              mb: 2,
+              color: '#42105a',
+              fontSize: { xs: 44, sm: 58, md: 72, lg: 82 },
+              lineHeight: 0.95,
+              letterSpacing: '-0.055em',
+              fontWeight: 950,
             }}
           >
-            {isChecking ? "Checking Connection..." : "Retry Connection"}
-          </Button>
-
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            // display="block"
-            sx={{ mt: 3 }}
-          >
-            {responseTime !== null &&
-              `Response time: ${responseTime} ms`}
-            {lastChecked && ` • Last checked: ${lastChecked}`}
+            Something
+            <br />
+            went wrong
           </Typography>
 
-          <Chip
-            size="small"
-            label={
-              isChecking
-                ? "System verification in progress"
-                : "Connection issue detected"
-            }
-            sx={{ mt: 2 }}
-          />
-        </Paper>
-      </Container>
-    </Box>
-  );
-};
+          <Typography
+            sx={{
+              maxWidth: 520,
+              mb: { xs: 3, md: 4 },
+              color: '#42105a',
+              fontSize: { xs: 15, sm: 17, md: 18 },
+              lineHeight: 1.55,
+            }}
+          >
+            {description}
+          </Typography>
 
-// Reusable status row
-interface StatusRowProps {
-  icon: React.ReactNode;
-  title: string;
-  value: string;
-  healthy: boolean;
-  checking: boolean;
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              gap: 1.5,
+              width: { xs: '100%', sm: 'auto' },
+            }}
+          >
+            <Button
+              variant="contained"
+              disabled={isChecking}
+              startIcon={
+                isChecking ? <CircularProgress size={18} color="inherit" /> : <RefreshRoundedIcon />
+              }
+              onClick={checkHealth}
+              sx={{
+                minHeight: 52,
+                px: 3,
+                borderRadius: 999,
+                bgcolor: '#42105a',
+                color: '#fff',
+                textTransform: 'none',
+                fontWeight: 800,
+                boxShadow: 'none',
+                '&:hover': { bgcolor: '#341047', boxShadow: 'none' },
+              }}
+            >
+              {isChecking ? 'Checking...' : roleConfig.primaryLabel}
+            </Button>
+
+            <Button
+              variant="outlined"
+              onClick={handleSecondaryAction}
+              disabled={isChecking}
+              sx={{
+                minHeight: 52,
+                px: 3,
+                borderRadius: 999,
+                borderWidth: 2,
+                borderColor: '#42105a',
+                color: '#42105a',
+                textTransform: 'none',
+                fontWeight: 800,
+                '&:hover': {
+                  borderWidth: 2,
+                  borderColor: '#42105a',
+                  bgcolor: 'rgba(66,16,90,0.04)',
+                },
+              }}
+            >
+              {roleConfig.secondaryLabel}
+            </Button>
+          </Box>
+
+          {databaseConnected && status === 'server-error' && (
+            <Typography sx={{ mt: 2, color: '#42105a', fontSize: 12, display: 'none' }}>
+              Database connected
+            </Typography>
+          )}
+        </Box>
+
+        <Box
+          component="img"
+          src={roleConfig.image}
+          alt={`${roleConfig.label} connection illustration`}
+          sx={{
+            width: '100%',
+            maxHeight: { xs: 310, sm: 420, md: 620 },
+            objectFit: 'contain',
+            objectPosition: 'center',
+            display: 'block',
+          }}
+        />
+      </Box>
+    </Box>
+  )
 }
 
-const StatusRow = ({
-  icon,
-  title,
-  value,
-  healthy,
-  checking,
-}: StatusRowProps) => (
-  <Stack
-    // direction="row"
-    // alignItems="center/"
-    // justifyContent="space-between"
-    sx={{
-      p: 1.5,
-      borderRadius: 2,
-      bgcolor: "#f8fafc",
-      border: "1px solid #edf0f5",
-    }}
-  >
-    <Stack direction="row" spacing={1.5}>
-      <Box sx={{ color: "#64748b", display: "flex" }}>
-        {icon}
-      </Box>
-
-      <Typography>
-        {title}
-      </Typography>
-    </Stack>
-
-    <Chip
-      size="small"
-      icon={
-        checking ? undefined : (
-          healthy ? (
-            <CheckCircleRoundedIcon />
-          ) : (
-            <CloudOffRoundedIcon />
-          )
-        )
-      }
-      label={value}
-      color={checking ? "default" : healthy ? "success" : "error"}
-      variant="outlined"
-    />
-  </Stack>
-);
-
-export default HealthCheck;
+export default HealthCheck

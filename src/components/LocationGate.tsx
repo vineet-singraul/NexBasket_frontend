@@ -4,18 +4,33 @@ import axios from 'axios'
 import { Dialog, Box, Typography, Button, CircularProgress } from '@mui/material'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
 import { setCity, setPinCode } from '../redux/slice/userSlice'
+import { getAuthSession } from '../utils/authStorage'
+import type { SignInUser } from '../auth/types/auth.types'
 
-type LocationStatus = 'requesting' | 'granted' | 'denied' | 'unsupported'
+type LocationStatus =
+  | 'checking'
+  | 'prompt'
+  | 'requesting'
+  | 'granted'
+  | 'denied'
+  | 'unsupported'
 
 const LocationGate = ({ children }: { children: ReactNode }) => {
   const dispatch = useDispatch()
-  const [status, setStatus] = useState<LocationStatus>(() =>
-    'geolocation' in navigator ? 'requesting' : 'unsupported',
-  )
+  const session = getAuthSession<SignInUser>()
+  const role = session?.user?.role?.trim().toLowerCase()
+  const isCustomer = !role || role === 'user'
+
+  const [status, setStatus] = useState<LocationStatus>(() => {
+    if (!isCustomer) return 'granted'
+    return 'geolocation' in navigator ? 'checking' : 'unsupported'
+  })
   const [errorMessage, setErrorMessage] = useState('')
 
-  const fetchLocation = () => {
-    if (!('geolocation' in navigator)) return
+  const fetchLocation = (showRequesting = false) => {
+    if (!isCustomer || !('geolocation' in navigator)) return
+
+    if (showRequesting) setStatus('requesting')
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -24,6 +39,7 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
           const response = await axios.get(
             `https://api.geoapify.com/v1/geocode/reverse?lat=${latitude}&lon=${longitude}&format=json&apiKey=${import.meta.env.VITE_GEOAPI}`,
           )
+
           const city = response.data?.results?.[0]?.city
           const postcode = response.data?.results?.[0]?.postcode
           dispatch(setCity({ city }))
@@ -35,8 +51,8 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
       (error) => {
         setErrorMessage(
           error.code === error.PERMISSION_DENIED
-            ? 'You denied location access. Please allow location permission from your browser/site settings, then try again.'
-            : 'We could not fetch your location. Please try again.',
+            ? 'Location permission is off. Please allow location access from your browser/site settings, then try again.'
+            : 'We could not fetch your location. Please turn on device location and try again.',
         )
         setStatus('denied')
       },
@@ -44,22 +60,56 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
     )
   }
 
-  const requestLocation = () => {
-    setStatus('requesting')
-    fetchLocation()
-  }
-
   useEffect(() => {
-    fetchLocation()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (!isCustomer) {
+      setStatus('granted')
+      return
+    }
+
+    if (!('geolocation' in navigator)) {
+      setStatus('unsupported')
+      return
+    }
+
+    const checkPermission = async () => {
+      try {
+        if (!navigator.permissions) {
+          setStatus('prompt')
+          return
+        }
+
+        const permission = await navigator.permissions.query({ name: 'geolocation' })
+
+        const applyPermissionState = () => {
+          if (permission.state === 'granted') {
+            fetchLocation(false)
+          } else if (permission.state === 'denied') {
+            setStatus('denied')
+          } else {
+            setStatus('prompt')
+          }
+        }
+
+        applyPermissionState()
+        permission.onchange = applyPermissionState
+      } catch {
+        setStatus('prompt')
+      }
+    }
+
+    void checkPermission()
+  }, [isCustomer])
+
+  if (!isCustomer) {
+    return <>{children}</>
+  }
 
   return (
     <>
       {children}
 
       <Dialog
-        open={status !== 'granted'}
+        open={status === 'prompt' || status === 'requesting' || status === 'denied' || status === 'unsupported'}
         maxWidth="xs"
         fullWidth
         sx={{
@@ -96,8 +146,12 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
           pricing for your area.
         </Typography>
 
-        {status === 'denied' && (
-          <Typography sx={{ color: '#ff8080', fontSize: 12.5, mb: 2 }}>{errorMessage}</Typography>
+        {(status === 'denied' || status === 'prompt') && (
+          <Typography sx={{ color: status === 'denied' ? '#ff8080' : 'rgba(255,255,255,0.7)', fontSize: 12.5, mb: 2 }}>
+            {status === 'denied'
+              ? errorMessage
+              : 'Turn on location so we can show accurate delivery details for your area.'}
+          </Typography>
         )}
 
         {status === 'unsupported' && (
@@ -108,7 +162,7 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
         )}
 
         <Button
-          onClick={requestLocation}
+          onClick={() => fetchLocation(true)}
           disabled={status === 'requesting' || status === 'unsupported'}
           fullWidth
           sx={{
