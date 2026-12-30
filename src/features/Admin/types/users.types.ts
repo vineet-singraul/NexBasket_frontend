@@ -41,6 +41,7 @@ export interface AdminCartWishlistChartsProps {
   wishListCount: number;
   cartGrowingChart: number[];
   wishlistGrowingChart: number[];
+  loadding?: boolean;
 }
 
 export interface AdminStatsCardProps {

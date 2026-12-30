@@ -236,6 +236,7 @@ const ShowUserDataToAdmin = () => {
           wishListCount={wishListCount}
           cartGrowingChart={cartGrowingChart}
           wishlistGrowingChart={wishlistGrowingChart}
+          loadding={loading}
         />
       </Box>
 

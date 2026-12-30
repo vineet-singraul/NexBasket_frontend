@@ -166,20 +166,16 @@ function App() {
           </Route>
 
           {/* ADMIN KE AREN ROUTES : */}
-          <Route
-            path="/admin"
-            // element={(() => {
-            //   const authData = JSON.parse(localStorage.getItem('authData') || 'null')
-            //   const isAuthenticated = authData
-            //   const isAdmin = authData?.user?.role === 'admin'
-            //   return isAuthenticated && isAdmin ? <AdminLayout /> : <Navigate to="/signin" replace />
-            // })()}
-            element={<AdminLayout />}
-          >
-            <Route index element={<Navigate to="/admin/OwnerDetails" replace />} />
-            <Route path="/admin/OwnerDetails" element={<ShowOwnerDataToAdmin />} />
-            <Route path="/admin/UserDetails" element={<ShowUserDataToAdmin />} />
-            <Route path="/admin/DelevaryboyDetails" element={<ShowDelevaryBoyDataToAdmin />} />
+          <Route element={<ProtectedRoute role="admin" />}>
+            <Route
+              path="/admin"
+              element={<AdminLayout />}
+            >
+              <Route index element={<Navigate to="/admin/OwnerDetails" replace />} />
+              <Route path="/admin/OwnerDetails" element={<ShowOwnerDataToAdmin />} />
+              <Route path="/admin/UserDetails" element={<ShowUserDataToAdmin />} />
+              <Route path="/admin/DelevaryboyDetails" element={<ShowDelevaryBoyDataToAdmin />} />
+            </Route>
           </Route>
         </Routes>
       </LocationGate>
