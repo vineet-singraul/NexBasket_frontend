@@ -1,26 +1,19 @@
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Paper, Typography, Skeleton } from '@mui/material'
+
 import GroupIcon from '@mui/icons-material/Group'
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet'
 import PaymentsIcon from '@mui/icons-material/Payments'
-
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart'
 
 import style from '../../../../styles/Admin style/User.module.css'
 
+import type { AdminStatsCardProps } from '../../types/users.types.ts'
+
+// Static Stats Data
 const statsData = [
-  {
-    id: 1,
-    title: 'Total Users',
-    value: '12,239',
-    growth: '+12.5%',
-    icon: <GroupIcon />,
-    color: '#1683f8',
-    bgColor: '#e5f1ff',
-    chart: [2, 4, 3, 7, 9, 8, 12, 14, 13, 1],
-  },
   {
     id: 2,
     title: 'Total Orders',
@@ -53,30 +46,142 @@ const statsData = [
   },
 ]
 
-const AdminStatsCard = () => {
+// Total Users Skeleton
+const UserStatsSkeleton = () => {
+  return (
+    <Paper elevation={0} className={style.stats_card}>
+      {/* Title */}
+      <Skeleton variant="text" width="35%" height={25} sx={{ mb: 1 }} />
+
+      {/* Icon + Chart */}
+      <Box className={style.stats_top}>
+        <Skeleton
+          variant="rounded"
+          width={47}
+          height={47}
+          sx={{
+            borderRadius: 3,
+            flexShrink: 0,
+          }}
+        />
+
+        <Box className={style.card_chart}>
+          <Skeleton
+            variant="rounded"
+            width="100%"
+            height={55}
+            sx={{
+              transform: 'none',
+              borderRadius: 2,
+            }}
+          />
+        </Box>
+      </Box>
+
+      {/* Value + Growth */}
+      <Box className={style.card_content}>
+        <Skeleton variant="text" width="45%" height={35} />
+
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Skeleton variant="text" width={45} height={20} />
+          <Skeleton variant="text" width={85} height={20} />
+        </Box>
+      </Box>
+    </Paper>
+  )
+}
+
+// Reusable Stats Card
+const StatsCard = ({ item }: { item: (typeof statsData)[number] }) => {
+  return (
+    <Paper elevation={0} className={style.stats_card}>
+      <Typography className={style.card_title}>{item.title}</Typography>
+
+      <Box className={style.stats_top}>
+        <Box
+          className={style.card_icon}
+          sx={{
+            backgroundColor: item.bgColor,
+            color: item.color,
+          }}
+        >
+          {item.icon}
+        </Box>
+
+        <Box className={style.card_chart}>
+          <SparkLineChart
+            data={item.chart}
+            height={65}
+            curve="natural"
+            color={item.color}
+            area
+            showHighlight={false}
+            showTooltip={false}
+          />
+        </Box>
+      </Box>
+
+      <Box className={style.card_content}>
+        <Typography className={style.card_value}>{item.value}</Typography>
+
+        <Box className={style.card_growth}>
+          <TrendingUpIcon />
+
+          <Typography className={style.growth_value}>{item.growth}</Typography>
+
+          <Typography className={style.last_month}>vs last month</Typography>
+        </Box>
+      </Box>
+    </Paper>
+  )
+}
+
+// Main Component
+const AdminStatsCard = ({
+  userCount,
+  userGrowthChart = [],
+  loading = false,
+}: AdminStatsCardProps) => {
+  const safeUserCount = typeof userCount === 'number' ? userCount : 0
+  const safeUserGrowthChart = Array.isArray(userGrowthChart) ? userGrowthChart : []
+
+  const userStatsCard = {
+    id: 1,
+    title: 'Total Users',
+    value: safeUserCount.toLocaleString('en-IN'),
+    growth: '+12.5%',
+    icon: <GroupIcon />,
+    color: '#1683f8',
+    bgColor: '#e5f1ff',
+    chart: safeUserGrowthChart,
+  }
+
   return (
     <Box className={style.status_card_admin}>
-      {statsData.map((item) => (
-        <Paper elevation={0} key={item.id} className={style.stats_card}>
-          <Typography className={style.card_title}>{item.title}</Typography>
+      {/* Total Users - API Based */}
+      {loading ? (
+        <UserStatsSkeleton />
+      ) : (
+        <Paper elevation={0} className={style.stats_card}>
+          <Typography className={style.card_title}>{userStatsCard.title}</Typography>
 
           <Box className={style.stats_top}>
             <Box
               className={style.card_icon}
               sx={{
-                backgroundColor: item.bgColor,
-                color: item.color,
+                backgroundColor: userStatsCard.bgColor,
+                color: userStatsCard.color,
               }}
             >
-              {item.icon}
+              {userStatsCard.icon}
             </Box>
 
             <Box className={style.card_chart}>
               <SparkLineChart
-                data={item.chart}
+                data={userStatsCard.chart}
                 height={65}
                 curve="natural"
-                color={item.color}
+                color={userStatsCard.color}
                 area
                 showHighlight={false}
                 showTooltip={false}
@@ -85,17 +190,22 @@ const AdminStatsCard = () => {
           </Box>
 
           <Box className={style.card_content}>
-            <Typography className={style.card_value}>{item.value}</Typography>
+            <Typography className={style.card_value}>{userStatsCard.value}</Typography>
 
             <Box className={style.card_growth}>
               <TrendingUpIcon />
 
-              <Typography className={style.growth_value}>{item.growth}</Typography>
+              <Typography className={style.growth_value}>{userStatsCard.growth}</Typography>
 
               <Typography className={style.last_month}>vs last month</Typography>
             </Box>
           </Box>
         </Paper>
+      )}
+
+      {/* Static Cards */}
+      {statsData.map((item) => (
+        <StatsCard key={item.id} item={item} />
       ))}
     </Box>
   )

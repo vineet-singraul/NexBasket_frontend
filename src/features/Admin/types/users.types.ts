@@ -42,3 +42,9 @@ export interface AdminCartWishlistChartsProps {
   cartGrowingChart: number[];
   wishlistGrowingChart: number[];
 }
+
+export interface AdminStatsCardProps {
+  userCount?: number;
+  userGrowthChart?: number[];
+  loading?: boolean
+}

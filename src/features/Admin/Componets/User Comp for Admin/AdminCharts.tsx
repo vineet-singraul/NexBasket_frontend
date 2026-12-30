@@ -4,6 +4,8 @@ import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import { SparkLineChart } from '@mui/x-charts/SparkLineChart'
 import type { AdminCartWishlistChartsProps } from '../../types/users.types.ts'
+import Skeleton from '@mui/material/Skeleton'
+import Stack from '@mui/material/Stack'
 
 const AdminCharts = ({
   cartCount,
