@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useDispatch } from 'react-redux'
 import axios from 'axios'
 import { Dialog, Box, Typography, Button, CircularProgress } from '@mui/material'
@@ -27,38 +27,45 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
   })
   const [errorMessage, setErrorMessage] = useState('')
 
-  const fetchLocation = (showRequesting = false) => {
-    if (!isCustomer || !('geolocation' in navigator)) return
+  const fetchLocation = useCallback(
+    (showRequesting = false) => {
+      if (!isCustomer || !('geolocation' in navigator)) return
 
-    if (showRequesting) setStatus('requesting')
+      if (showRequesting) setStatus('requesting')
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords
-          const response = await axios.get(
-            `https://api.geoapify.com/v1/geocode/reverse?lat=${latitude}&lon=${longitude}&format=json&apiKey=${import.meta.env.VITE_GEOAPI}`,
-          )
-
-          const city = response.data?.results?.[0]?.city
-          const postcode = response.data?.results?.[0]?.postcode
-          dispatch(setCity({ city }))
-          dispatch(setPinCode({ postcode }))
-        } finally {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
           setStatus('granted')
-        }
-      },
-      (error) => {
-        setErrorMessage(
-          error.code === error.PERMISSION_DENIED
-            ? 'Location permission is off. Please allow location access from your browser/site settings, then try again.'
-            : 'We could not fetch your location. Please turn on device location and try again.',
-        )
-        setStatus('denied')
-      },
-      { enableHighAccuracy: true, timeout: 15000 },
-    )
-  }
+
+          try {
+            const { latitude, longitude } = position.coords
+            const response = await axios.get(
+              `https://api.geoapify.com/v1/geocode/reverse?lat=${latitude}&lon=${longitude}&format=json&apiKey=${import.meta.env.VITE_GEOAPI}`,
+            )
+
+            const city = response.data?.results?.[0]?.city
+            const postcode = response.data?.results?.[0]?.postcode
+            if (city || postcode) {
+              dispatch(setCity({ city }))
+              dispatch(setPinCode({ postcode }))
+            }
+          } catch {
+            // Coordinates are enough to close the gate. Address lookup can be retried separately.
+          }
+        },
+        (error) => {
+          setErrorMessage(
+            error.code === error.PERMISSION_DENIED
+              ? 'Location permission is off. Please allow location access from your browser/site settings, then try again.'
+              : 'We could not fetch your location. Please turn on device location and try again.',
+          )
+          setStatus('denied')
+        },
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 10 * 60 * 1000 },
+      )
+    },
+    [dispatch, isCustomer],
+  )
 
   useEffect(() => {
     if (!isCustomer) {
@@ -71,6 +78,8 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
       return
     }
 
+    let permission: PermissionStatus | null = null
+
     const checkPermission = async () => {
       try {
         if (!navigator.permissions) {
@@ -78,15 +87,18 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
           return
         }
 
-        const permission = await navigator.permissions.query({ name: 'geolocation' })
+        permission = await navigator.permissions.query({ name: 'geolocation' })
 
         const applyPermissionState = () => {
+          if (!permission) return
+
           if (permission.state === 'granted') {
-            fetchLocation(false)
-          } else if (permission.state === 'denied') {
-            setStatus('denied')
+            fetchLocation(true)
           } else {
-            setStatus('prompt')
+            // Ask the Geolocation API directly as well. Browsers and OSes can
+            // report stale permission states, and this lets a newly granted
+            // permission take effect immediately without requiring a reload.
+            fetchLocation(true)
           }
         }
 
@@ -98,7 +110,20 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
     }
 
     void checkPermission()
-  }, [isCustomer])
+
+    const refreshPermission = () => {
+      void checkPermission()
+    }
+
+    window.addEventListener('focus', refreshPermission)
+    document.addEventListener('visibilitychange', refreshPermission)
+
+    return () => {
+      window.removeEventListener('focus', refreshPermission)
+      document.removeEventListener('visibilitychange', refreshPermission)
+      if (permission) permission.onchange = null
+    }
+  }, [fetchLocation, isCustomer])
 
   if (!isCustomer) {
     return <>{children}</>
@@ -142,8 +167,8 @@ const LocationGate = ({ children }: { children: ReactNode }) => {
         </Typography>
 
         <Typography sx={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: 14, mb: 3, lineHeight: 1.5 }}>
-          NexBasket needs your location to show delivery availability, nearby stores and accurate
-          pricing for your area.
+          NexBasket needs your approximate location to show delivery availability, nearby stores
+          and pricing for your area.
         </Typography>
 
         {(status === 'denied' || status === 'prompt') && (
