@@ -6,7 +6,7 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.PROD
     ? "https://nexbasket-backend.onrender.com/api"
-    : "http://localhost:5000/api");
+    : "http://localhost:8000/api");
 
 // must be the same server as the REST API so the auth cookie is sent along;
 // a path like "/api" would be read by socket.io as a namespace, so strip it

@@ -18,6 +18,8 @@ const API_BASE_URL =
     : 'http://localhost:8000/api')
 
 const HEALTH_API = `${API_BASE_URL.replace(/\/+$/, '')}/health/health`
+const HEALTH_CACHE_KEY = 'nexbasket-health-healthy'
+const HEALTH_CACHE_TTL_MS = 5 * 60 * 1000
 
 type RoleConfig = {
   label: string
@@ -84,7 +86,12 @@ const normalizeRole = (role?: string) => {
 }
 
 const HealthCheck = ({ children }: HealthCheckProps) => {
-  const [status, setStatus] = useState<HealthStatus>('checking')
+  const [status, setStatus] = useState<HealthStatus>(() => {
+    const checkedAt = Number(window.sessionStorage.getItem(HEALTH_CACHE_KEY))
+    return Number.isFinite(checkedAt) && Date.now() - checkedAt < HEALTH_CACHE_TTL_MS
+      ? 'healthy'
+      : 'checking'
+  })
   const [databaseConnected, setDatabaseConnected] = useState(false)
   const session = getAuthSession<SignInUser>()
   const role = normalizeRole(session?.user?.role)
@@ -99,22 +106,35 @@ const HealthCheck = ({ children }: HealthCheckProps) => {
 
     setStatus('checking')
 
-    try {
-      const response = await axios.get(HEALTH_API, {
-        headers: { Accept: 'application/json' },
-        timeout: 10000,
-        withCredentials: true,
-      })
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await axios.get(HEALTH_API, {
+          headers: { Accept: 'application/json' },
+          timeout: 30000,
+          withCredentials: true,
+        })
 
-      const isDatabaseConnected = response.data?.database?.connected === true
-      const isHealthy =
-        response.status === 200 && response.data?.success === true && isDatabaseConnected
+        const isDatabaseConnected = response.data?.database?.connected === true
+        const isHealthy =
+          response.status === 200 && response.data?.success === true && isDatabaseConnected
 
-      setDatabaseConnected(isDatabaseConnected)
-      setStatus(isHealthy ? 'healthy' : 'server-error')
-    } catch {
-      setDatabaseConnected(false)
-      setStatus(navigator.onLine ? 'server-error' : 'offline')
+        setDatabaseConnected(isDatabaseConnected)
+        if (isHealthy) {
+          window.sessionStorage.setItem(HEALTH_CACHE_KEY, String(Date.now()))
+          setStatus('healthy')
+        } else {
+          setStatus(attempt === 0 ? 'checking' : 'server-error')
+        }
+        if (isHealthy || attempt === 1) return
+      } catch {
+        if (attempt === 1) {
+          setDatabaseConnected(false)
+          setStatus(navigator.onLine ? 'server-error' : 'offline')
+          return
+        }
+      }
+
+      await new Promise((resolve) => window.setTimeout(resolve, 1500))
     }
   }, [])
 
@@ -133,11 +153,11 @@ const HealthCheck = ({ children }: HealthCheckProps) => {
     }
   }, [checkHealth])
 
-  if (status === 'healthy') {
+  if (status === 'healthy' || status === 'checking') {
     return <>{children}</>
   }
 
-  const isChecking = status === 'checking'
+  const isChecking = false
   const description =
     status === 'offline'
       ? role === 'owner'
